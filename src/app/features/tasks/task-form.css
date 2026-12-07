@@ -1,0 +1,13 @@
+.form-page {
+  max-width: 980px;
+}
+
+.member-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+mat-button-toggle-group {
+  flex-wrap: wrap;
+}

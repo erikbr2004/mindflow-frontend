@@ -1,0 +1,97 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="loading-bar" />
+}
+
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Olá, {{ firstName() }}</h1>
+      <p class="page-subtitle date">{{ today | date: "EEEE, d 'de' MMMM" }}</p>
+    </div>
+    <div class="header-actions">
+      <mat-form-field class="project-filter" subscriptSizing="dynamic">
+        <mat-label>Projeto</mat-label>
+        <mat-select [value]="selectedProject()" (selectionChange)="selectedProject.set($event.value)">
+          <mat-option [value]="0">Todos os projetos</mat-option>
+          @for (project of projects(); track project.id) {
+            <mat-option [value]="project.id">{{ project.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <a *appHasPermission="'ROLE_SAVE_TASK'" matButton="filled" routerLink="/tarefas/nova">
+        <mat-icon svgIcon="add" />
+        Nova tarefa
+      </a>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Resumo">
+    <a class="stat" routerLink="/projetos">
+      <span class="stat-label"><mat-icon svgIcon="folder" />Projetos</span>
+      <span class="stat-value">{{ projectCount() ?? '–' }}</span>
+    </a>
+    @for (card of statusCards(); track card.key) {
+      <a
+        class="stat"
+        [class.alert]="card.alert && (card.value ?? 0) > 0"
+        routerLink="/tarefas"
+        [queryParams]="card.query"
+      >
+        <span class="stat-label"><i [class]="'dot dot-' + card.css"></i>{{ card.label }}</span>
+        <span class="stat-value">{{ card.value ?? '–' }}</span>
+      </a>
+    }
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2 class="panel-title">
+        Atrasadas
+        <a routerLink="/tarefas" [queryParams]="taskQuery({ overdue: true })">Ver todas</a>
+      </h2>
+      <div class="rows">
+        @for (task of overdue(); track task.id) {
+          <a class="row" [routerLink]="['/tarefas', task.id]">
+            <span class="row-main">
+              <strong>{{ task.title }}</strong>
+              <span class="muted small">{{ task.project.name }} · {{ task.user?.name ?? 'Sem responsável' }}</span>
+            </span>
+            <app-overdue-chip [label]="'venceu ' + (task.dueDate | date: 'dd/MM')" />
+          </a>
+        } @empty {
+          <p class="muted empty-line">Nenhuma tarefa atrasada.</p>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Tarefas por status</h2>
+      @if (summary(); as summary) {
+        @if (summary.total > 0) {
+          <app-status-chart [summary]="summary" />
+        } @else {
+          <p class="muted empty-line">Nenhuma tarefa ainda.</p>
+        }
+      }
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title">Vencem nos próximos 7 dias</h2>
+    <div class="rows">
+      @for (task of upcoming(); track task.id) {
+        <a class="row" [routerLink]="['/tarefas', task.id]">
+          <span class="row-main">
+            <strong>{{ task.title }}</strong>
+            <span class="muted small">{{ task.project.name }} · {{ task.user?.name ?? 'Sem responsável' }}</span>
+          </span>
+          <span class="mf-chip chip-plain">
+            {{ task.dueDate === todayIso ? 'vence hoje' : 'vence ' + (task.dueDate | date: 'dd/MM') }}
+          </span>
+        </a>
+      } @empty {
+        <p class="muted empty-line">Nenhuma tarefa vence até {{ limitDate | date: 'dd/MM' }}.</p>
+      }
+    </div>
+  </section>
+</div>

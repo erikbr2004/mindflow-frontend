@@ -1,0 +1,528 @@
+@use '@angular/material' as mat;
+
+// Material 3 theme. Every color is defined with light-dark(), so the color-scheme of <html> picks the light or the
+// dark version. ThemeService (and the script in index.html) sets data-theme on <html>, which sets the color-scheme
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$blue-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: (Inter, 'Segoe UI', system-ui, sans-serif),
+        brand-family: ('Space Grotesk', Inter, 'Segoe UI', system-ui, sans-serif),
+      ),
+      density: 0,
+    )
+  );
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+// MindFlow tokens: status and priority colors, used by chips, the board and the dashboard
+:root {
+  --mf-radius: 12px;
+  --mf-border: var(--mat-sys-outline-variant);
+  --mf-panel: var(--mat-sys-surface-container-low);
+  --mf-muted: var(--mat-sys-on-surface-variant);
+  --mf-display: 'Space Grotesk', Inter, 'Segoe UI', system-ui, sans-serif;
+  --mf-body: Inter, 'Segoe UI', system-ui, sans-serif;
+
+  --mf-pend-bg: light-dark(#e9ecf2, #2a3043);
+  --mf-pend-fg: light-dark(#464d60, #cbd0de);
+  --mf-and-bg: light-dark(#ffefcc, #3a2b0b);
+  --mf-and-fg: light-dark(#7f4c00, #f3c062);
+  --mf-conc-bg: light-dark(#d7f2e1, #11321f);
+  --mf-conc-fg: light-dark(#14603a, #7cd69d);
+  --mf-atr-bg: light-dark(#fce0e0, #3f1619);
+  --mf-atr-fg: light-dark(#a01e1e, #ff9e9e);
+
+  // Dots and chart slices; status-chart.ts repeats these values for the canvas
+  --mf-pend-dot: light-dark(#7a8194, #aab1c4);
+  --mf-and-dot: light-dark(#d08a00, #f3c062);
+  --mf-conc-dot: light-dark(#1f8a52, #7cd69d);
+  --mf-atr-dot: light-dark(#c62828, #ff9e9e);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+// The hidden attribute must win over the display of any class
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mf-body);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--mf-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+// ---------- Page layout ----------
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0;
+    font-size: 1.65rem;
+    line-height: 1.2;
+  }
+}
+
+.page-subtitle {
+  margin: 4px 0 0;
+  color: var(--mf-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crumb {
+  font-size: 0.85rem;
+  color: var(--mf-muted);
+
+  a {
+    color: inherit;
+  }
+}
+
+.panel {
+  background: var(--mf-panel);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius);
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--mf-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--mf-muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.loading-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+// ---------- Forms ----------
+.form-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 8px 24px;
+}
+
+.form-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mf-border);
+}
+
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mf-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.field-block {
+  margin-bottom: 14px;
+}
+
+.inline-error {
+  background: var(--mf-atr-bg);
+  color: var(--mf-atr-fg);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 500;
+}
+
+.inline-notice {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+// ---------- Chips: status, overdue, role ----------
+.mf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+.st-pend {
+  background: var(--mf-pend-bg);
+  color: var(--mf-pend-fg);
+}
+
+.st-and {
+  background: var(--mf-and-bg);
+  color: var(--mf-and-fg);
+}
+
+.st-conc {
+  background: var(--mf-conc-bg);
+  color: var(--mf-conc-fg);
+}
+
+.st-atr {
+  background: var(--mf-atr-bg);
+  color: var(--mf-atr-fg);
+}
+
+.chip-brand {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.chip-plain {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mf-muted);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.dot-pend {
+  background: var(--mf-pend-dot);
+}
+
+.dot-and {
+  background: var(--mf-and-dot);
+}
+
+.dot-conc {
+  background: var(--mf-conc-dot);
+}
+
+.dot-atr {
+  background: var(--mf-atr-dot);
+}
+
+// ---------- Avatars ----------
+.avatar {
+  --size: 28px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: calc(var(--size) * 0.38);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 2px solid var(--mf-panel);
+  box-sizing: border-box;
+}
+
+.avatar-0 {
+  background: light-dark(#e3e6ff, #2b3166);
+  color: light-dark(#2a35b8, #c6ccff);
+}
+
+.avatar-1 {
+  background: light-dark(#dff4ea, #173a2a);
+  color: light-dark(#17603d, #9be0bb);
+}
+
+.avatar-2 {
+  background: light-dark(#fde7d6, #46291a);
+  color: light-dark(#8c4313, #f6c29c);
+}
+
+.avatar-3 {
+  background: light-dark(#f4e1fb, #3d2449);
+  color: light-dark(#76308f, #e2b5f2);
+}
+
+.avatar-4 {
+  background: light-dark(#dff1f7, #173944);
+  color: light-dark(#14627a, #9fd8ea);
+}
+
+.avatar-5 {
+  background: light-dark(#fbe3ea, #4a1f2c);
+  color: light-dark(#93284a, #f4b3c6);
+}
+
+.avatar-stack {
+  display: inline-flex;
+
+  .avatar + .avatar {
+    margin-left: -8px;
+  }
+}
+
+// ---------- Empty and error states ----------
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 36px 16px;
+  color: var(--mf-muted);
+
+  .mat-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--mat-sys-primary);
+  }
+
+  h3 {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface);
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0;
+    max-width: 46ch;
+  }
+}
+
+// ---------- Auth pages (login and sign up) ----------
+.auth-page {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: var(--mat-sys-surface-container-low);
+  position: relative;
+}
+
+.auth-theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  background: var(--mat-sys-surface);
+  border: 1px solid var(--mf-border);
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h1 {
+    margin: 8px 0 12px;
+    font-size: 1.5rem;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .submit {
+    margin-top: 8px;
+    height: 44px;
+  }
+
+  .switch {
+    margin: 14px 0 0;
+    text-align: center;
+    color: var(--mf-muted);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mf-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+
+  .mat-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ---------- Material tweaks ----------
+.mat-icon {
+  flex: none;
+}
+
+.danger-button {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+      text-label-text-color: var(--mat-sys-error),
+      outlined-label-text-color: var(--mat-sys-error),
+    )
+  );
+}
+
+.snack-error {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-error-container),
+      supporting-text-color: var(--mat-sys-on-error-container),
+      button-color: var(--mat-sys-on-error-container),
+    )
+  );
+}
+
+.snack-success {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-inverse-surface),
+      supporting-text-color: var(--mat-sys-inverse-on-surface),
+      button-color: var(--mat-sys-inverse-primary),
+    )
+  );
+}
+
+.mat-mdc-table {
+  background: transparent !important;
+}
+
+tr.clickable-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+// ---------- Small screens ----------
+@media (max-width: 767.98px) {
+  .page {
+    padding: 16px 16px 40px;
+  }
+
+  .form-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,35 @@
+.quick-filters .dot {
+  margin-right: 6px;
+}
+
+.count {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) repeat(3, minmax(150px, 1fr)) minmax(230px, 1.3fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.clear {
+  justify-self: start;
+}
+
+.filters-toggle {
+  align-self: flex-start;
+}
+
+@media (max-width: 1199.98px) {
+  .filters {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 599.98px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

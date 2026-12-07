@@ -1,0 +1,71 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #sidenav
+    class="side"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()"
+    [fixedInViewport]="isMobile()"
+  >
+    <div class="side-inner">
+      <a class="brand side-brand" routerLink="/dashboard">
+        <span class="brand-mark"><mat-icon svgIcon="logo" /></span>
+        MindFlow
+      </a>
+
+      <nav class="nav" aria-label="Menu principal">
+        @for (link of links(); track link.path) {
+          <a class="nav-link" [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <mat-icon [svgIcon]="link.icon" />
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="spacer"></div>
+
+      @if (auth.user(); as user) {
+        <a
+          class="me"
+          routerLink="/perfil"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          title="Abrir meu perfil"
+        >
+          <app-avatar [name]="user.name" [size]="34" />
+          <span class="me-text">
+            <strong>{{ user.name }}</strong>
+            <small>{{ auth.isAdmin() ? 'Administrador' : 'Usuário' }}</small>
+          </span>
+        </a>
+      }
+
+      <div class="side-actions">
+        <button matButton type="button" (click)="theme.toggle()">
+          <mat-icon [svgIcon]="theme.isDark() ? 'sun' : 'moon'" />
+          {{ theme.isDark() ? 'Modo claro' : 'Modo escuro' }}
+        </button>
+        <button matButton type="button" (click)="logout()">
+          <mat-icon svgIcon="logout" />
+          Sair
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    @if (isMobile()) {
+      <mat-toolbar class="topbar">
+        <button matIconButton type="button" (click)="sidenav.toggle()" aria-label="Abrir o menu">
+          <mat-icon svgIcon="menu" />
+        </button>
+        <a class="brand topbar-brand" routerLink="/dashboard">
+          <span class="brand-mark"><mat-icon svgIcon="logo" /></span>
+          MindFlow
+        </a>
+        <span class="spacer"></span>
+        <app-theme-toggle />
+      </mat-toolbar>
+    }
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

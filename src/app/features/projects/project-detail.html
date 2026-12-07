@@ -1,0 +1,96 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="loading-bar" />
+}
+
+@if (project(); as project) {
+  <div class="page">
+    <nav class="crumb"><a routerLink="/projetos">Projetos</a> / {{ project.name }}</nav>
+
+    <header class="page-header">
+      <div class="heading">
+        <h1>{{ project.name }}</h1>
+        @if (project.description) {
+          <p class="page-subtitle">{{ project.description }}</p>
+        }
+        <p class="meta muted small">
+          <app-avatar [name]="project.user.name" [size]="22" />
+          {{ isOwner() ? 'Você é o dono' : 'Dono: ' + project.user.name }} · Criado em
+          {{ project.createdAt | date: 'dd/MM/yyyy' }}
+        </p>
+      </div>
+      <div class="header-actions">
+        @if (isOwner()) {
+          <a *appHasPermission="'ROLE_SAVE_PROJECT'" matButton="outlined" [routerLink]="['/projetos', project.id, 'editar']">
+            <mat-icon svgIcon="edit" />
+            Editar
+          </a>
+          <button
+            *appHasPermission="'ROLE_REMOVE_PROJECT'"
+            matButton="outlined"
+            class="danger-button"
+            type="button"
+            (click)="deleteProject()"
+          >
+            <mat-icon svgIcon="delete" />
+            Excluir
+          </button>
+        }
+        <a *appHasPermission="'ROLE_SAVE_TASK'" matButton="filled" routerLink="/tarefas/nova" [queryParams]="newTaskQuery()">
+          <mat-icon svgIcon="add" />
+          Nova tarefa
+        </a>
+      </div>
+    </header>
+
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+      <mat-tab>
+        <ng-template mat-tab-label><mat-icon svgIcon="board" class="tab-icon" />Quadro</ng-template>
+        <div class="tab-body">
+          @if (tasks().length > 0) {
+            <app-project-board
+              [tasks]="tasks()"
+              [canEdit]="canEditTasks()"
+              (statusChange)="changeStatus($event)"
+              (open)="openTask($event)"
+            />
+          } @else {
+            <app-empty-state icon="task" title="Nenhuma tarefa neste projeto" text="Crie a primeira tarefa para começar o quadro.">
+              <a *appHasPermission="'ROLE_SAVE_TASK'" matButton="filled" routerLink="/tarefas/nova" [queryParams]="newTaskQuery()">
+                Nova tarefa
+              </a>
+            </app-empty-state>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label><mat-icon svgIcon="list" class="tab-icon" />Lista</ng-template>
+        <div class="tab-body">
+          @if (tasks().length > 0) {
+            <app-task-table
+              [tasks]="tasks()"
+              [showProject]="false"
+              [compact]="isMobile()"
+              (statusChange)="changeStatus($event)"
+              (open)="openTask($event)"
+              (edit)="editTask($event)"
+              (remove)="removeTask($event)"
+            />
+          } @else {
+            <app-empty-state icon="list" title="Nenhuma tarefa neste projeto" />
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon svgIcon="users" class="tab-icon" />Equipe
+          <span class="mf-chip chip-plain tab-count">{{ project.members.length }}</span>
+        </ng-template>
+        <div class="tab-body team">
+          <app-project-team [project]="project" [isOwner]="isOwner()" (membersChange)="onMembersChange($event)" />
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+}

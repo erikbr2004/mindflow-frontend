@@ -1,0 +1,101 @@
+<div class="table-wrap">
+  <table
+    mat-table
+    [dataSource]="tasks()"
+    matSort
+    [matSortActive]="sortActive()"
+    [matSortDirection]="sortDirection()"
+    [matSortDisabled]="!sortable()"
+    (matSortChange)="sortChange.emit($event)"
+  >
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="title">Tarefa</th>
+      <td mat-cell *matCellDef="let task">
+        <span class="title">{{ task.title }}</span>
+        @if (showProject()) {
+          <span class="sub">{{ task.project.name }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="user">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="user.name">Responsável</th>
+      <td mat-cell *matCellDef="let task">
+        @if (task.user; as user) {
+          <span class="who"><app-avatar [name]="user.name" [size]="26" />{{ user.name }}</span>
+        } @else {
+          <span class="muted small">Sem responsável</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="priority">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="priority">Prioridade</th>
+      <td mat-cell *matCellDef="let task"><app-priority [priority]="task.priority" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Status</th>
+      <td mat-cell *matCellDef="let task" (click)="$event.stopPropagation()">
+        <mat-select
+          class="status-select"
+          [value]="task.status"
+          [aria-label]="'Status da tarefa ' + task.title"
+          (selectionChange)="changeStatus(task, $event.value)"
+        >
+          <mat-select-trigger>
+            <span class="mf-chip" [class]="statusClass(task.status)">{{ statusLabel(task.status) }}</span>
+          </mat-select-trigger>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+          }
+        </mat-select>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="dueDate">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="dueDate">Prazo</th>
+      <td mat-cell *matCellDef="let task">
+        @if (task.dueDate) {
+          <span class="due">
+            {{ task.dueDate | date: 'dd/MM/yyyy' }}
+            @if (task.overdue) {
+              <app-overdue-chip />
+            }
+          </span>
+        } @else {
+          <span class="muted small">Sem prazo</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Ações</span></th>
+      <td mat-cell *matCellDef="let task" class="actions-cell" (click)="$event.stopPropagation()">
+        <button
+          *appHasPermission="'ROLE_SAVE_TASK'"
+          matIconButton
+          type="button"
+          matTooltip="Editar"
+          [attr.aria-label]="'Editar ' + task.title"
+          (click)="edit.emit(task)"
+        >
+          <mat-icon svgIcon="edit" />
+        </button>
+        <button
+          *appHasPermission="'ROLE_REMOVE_TASK'"
+          matIconButton
+          type="button"
+          matTooltip="Excluir"
+          [attr.aria-label]="'Excluir ' + task.title"
+          (click)="remove.emit(task)"
+        >
+          <mat-icon svgIcon="delete" />
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let task; columns: columns()" class="clickable-row" (click)="open.emit(task)"></tr>
+  </table>
+</div>

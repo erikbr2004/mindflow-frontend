@@ -1,0 +1,115 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="loading-bar" />
+}
+
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Projetos</h1>
+      <p class="page-subtitle">Projetos de que você participa, como dono ou como membro da equipe.</p>
+    </div>
+    <a *appHasPermission="'ROLE_SAVE_PROJECT'" matButton="filled" routerLink="/projetos/novo">
+      <mat-icon svgIcon="add" />
+      Novo projeto
+    </a>
+  </header>
+
+  <div class="toolbar">
+    <mat-form-field class="grow" subscriptSizing="dynamic">
+      <mat-label>Buscar por nome</mat-label>
+      <mat-icon matPrefix svgIcon="search" />
+      <input matInput [value]="search()" (input)="onSearch($any($event.target).value)" />
+    </mat-form-field>
+    <mat-button-toggle-group
+      [value]="onlyMine()"
+      (change)="setOnlyMine($event.value)"
+      aria-label="Quais projetos mostrar"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle [value]="false">Todos</mat-button-toggle>
+      <mat-button-toggle [value]="true">Criados por mim</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (page(); as page) {
+    @if (page.content.length > 0) {
+      <div class="cards">
+        @for (project of page.content; track project.id) {
+          <article class="card">
+            <div class="card-top">
+              <a class="card-title" [routerLink]="['/projetos', project.id]">{{ project.name }}</a>
+              @if (isOwner(project)) {
+                <span class="mf-chip chip-brand">Dono</span>
+              } @else {
+                <span class="mf-chip chip-plain">Membro</span>
+              }
+            </div>
+            <p class="card-description" [class.muted]="!project.description">
+              {{ project.description || 'Sem descrição' }}
+            </p>
+            <p class="muted small owner">
+              {{ isOwner(project) ? 'Você é o dono' : 'Dono: ' + project.user.name }}
+            </p>
+            <div class="card-team">
+              <span class="avatar-stack">
+                @for (member of project.members.slice(0, 5); track member.id) {
+                  <app-avatar [name]="member.name" />
+                }
+              </span>
+              <span class="muted small">
+                {{ project.members.length }} {{ project.members.length === 1 ? 'membro' : 'membros' }}
+              </span>
+            </div>
+            <footer class="card-footer">
+              <span class="muted small">Criado em {{ project.createdAt | date: 'dd/MM/yyyy' }}</span>
+              <span class="card-actions">
+                @if (isOwner(project)) {
+                  <a
+                    *appHasPermission="'ROLE_SAVE_PROJECT'"
+                    matIconButton
+                    [routerLink]="['/projetos', project.id, 'editar']"
+                    matTooltip="Editar"
+                    [attr.aria-label]="'Editar ' + project.name"
+                  >
+                    <mat-icon svgIcon="edit" />
+                  </a>
+                  <button
+                    *appHasPermission="'ROLE_REMOVE_PROJECT'"
+                    matIconButton
+                    type="button"
+                    matTooltip="Excluir"
+                    [attr.aria-label]="'Excluir ' + project.name"
+                    (click)="remove(project)"
+                  >
+                    <mat-icon svgIcon="delete" />
+                  </button>
+                }
+                <a matButton [routerLink]="['/projetos', project.id]">Abrir</a>
+              </span>
+            </footer>
+          </article>
+        }
+      </div>
+
+      @if (page.page.totalElements > pageSize) {
+        <mat-paginator
+          [length]="page.page.totalElements"
+          [pageIndex]="pageIndex()"
+          [pageSize]="pageSize"
+          [hidePageSize]="true"
+          (page)="onPage($event)"
+        />
+      }
+    } @else if (search() || onlyMine()) {
+      <app-empty-state icon="search" title="Nenhum projeto encontrado" text="Tente outro nome ou mostre todos os projetos." />
+    } @else {
+      <app-empty-state
+        icon="folder"
+        title="Nenhum projeto ainda"
+        text="Crie um projeto para organizar as tarefas e convidar a equipe."
+      >
+        <a *appHasPermission="'ROLE_SAVE_PROJECT'" matButton="filled" routerLink="/projetos/novo">Criar projeto</a>
+      </app-empty-state>
+    }
+  }
+</div>

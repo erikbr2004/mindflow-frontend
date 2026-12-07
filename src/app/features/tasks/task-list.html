@@ -1,0 +1,138 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="loading-bar" />
+}
+
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Tarefas</h1>
+      <p class="page-subtitle">Tarefas de todos os projetos de que você participa.</p>
+    </div>
+    <a *appHasPermission="'ROLE_SAVE_TASK'" matButton="filled" routerLink="/tarefas/nova" [queryParams]="newTaskQuery()">
+      <mat-icon svgIcon="add" />
+      Nova tarefa
+    </a>
+  </header>
+
+  <mat-chip-listbox
+    class="quick-filters"
+    aria-label="Filtrar por status"
+    [value]="selectedQuickFilter()"
+    (change)="setQuickFilter($event.value)"
+    hideSingleSelectionIndicator
+  >
+    @for (item of quickFilters(); track item.value) {
+      <mat-chip-option [value]="item.value" [selectable]="item.value !== selectedQuickFilter()">
+        @if (item.css) {
+          <i [class]="'dot dot-' + item.css"></i>
+        }
+        {{ item.label }}
+        @if (item.count !== null) {
+          <b class="count">{{ item.count }}</b>
+        }
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+
+  @if (isMobile()) {
+    <button
+      matButton="outlined"
+      type="button"
+      class="filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      (click)="filtersOpen.set(!filtersOpen())"
+    >
+      <mat-icon svgIcon="filter" />
+      Filtros{{ activeFilters() > 0 ? ' (' + activeFilters() + ')' : '' }}
+    </button>
+  }
+
+  <div class="filters" [hidden]="isMobile() && !filtersOpen()">
+    <mat-form-field class="f-title" subscriptSizing="dynamic">
+      <mat-label>Buscar no título</mat-label>
+      <mat-icon matPrefix svgIcon="search" />
+      <input matInput [value]="titleInput()" (input)="titleInput.set($any($event.target).value)" />
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Projeto</mat-label>
+      <mat-select [value]="query().projectId" (selectionChange)="update({ projectId: $event.value })">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (project of projects(); track project.id) {
+          <mat-option [value]="project.id">{{ project.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Prioridade</mat-label>
+      <mat-select [value]="query().priority" (selectionChange)="update({ priority: $event.value })">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (priority of priorities; track priority) {
+          <mat-option [value]="priority">{{ priorityLabels[priority] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (people().length > 0) {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Responsável</mat-label>
+        <mat-select [value]="query().userId" (selectionChange)="update({ userId: $event.value })">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (person of people(); track person.id) {
+            <mat-option [value]="person.id">{{ person.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field class="f-dates" subscriptSizing="dynamic">
+      <mat-label>Prazo entre</mat-label>
+      <mat-date-range-input [rangePicker]="range">
+        <input matStartDate placeholder="Início" [value]="fromDate()" (dateChange)="setFrom($event.value)" />
+        <input matEndDate placeholder="Fim" [value]="toDate()" (dateChange)="setTo($event.value)" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="range" />
+      <mat-date-range-picker #range />
+    </mat-form-field>
+
+    @if (hasFilters()) {
+      <button matButton type="button" class="clear" (click)="clearFilters()">
+        <mat-icon svgIcon="close" />
+        Limpar filtros
+      </button>
+    }
+  </div>
+
+  @if (result(); as result) {
+    @if (result.content.length > 0) {
+      <app-task-table
+        [tasks]="result.content"
+        [sortable]="true"
+        [sortActive]="sortActive()"
+        [sortDirection]="sortDirection()"
+        [compact]="isMobile()"
+        (sortChange)="onSort($event)"
+        (statusChange)="changeStatus($event)"
+        (open)="openTask($event)"
+        (edit)="editTask($event)"
+        (remove)="removeTask($event)"
+      />
+      <mat-paginator
+        [length]="result.page.totalElements"
+        [pageIndex]="query().page"
+        [pageSize]="query().size"
+        [pageSizeOptions]="pageSizes"
+        (page)="onPage($event)"
+      />
+    } @else if (hasFilters()) {
+      <app-empty-state icon="filter" title="Nenhuma tarefa com esses filtros" text="Mude os filtros ou limpe todos para ver as tarefas.">
+        <button matButton="outlined" type="button" (click)="clearFilters()">Limpar filtros</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state icon="task" title="Nenhuma tarefa ainda" text="As tarefas dos seus projetos aparecem aqui.">
+        <a *appHasPermission="'ROLE_SAVE_TASK'" matButton="filled" routerLink="/tarefas/nova">Criar tarefa</a>
+      </app-empty-state>
+    }
+  }
+</div>
