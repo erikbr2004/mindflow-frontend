@@ -2,7 +2,7 @@
 
 Interface web do **MindFlow**, sistema de gerenciamento de projetos e tarefas. É o projeto final da disciplina Tecnologia em Desenvolvimento de Sistemas (UTFPR, 2º semestre de 2026).
 
-O front-end consome a API REST da pasta [`../tds`](../tds).
+O front-end consome a API REST do MindFlow, que é um projeto separado e tem o próprio README.
 
 ## Descrição do sistema
 
@@ -41,7 +41,7 @@ O botão de sol e lua alterna entre o modo claro e o escuro. A escolha fica salv
 
 ## Banco de dados
 
-O front-end não acessa o banco de dados: todos os dados passam pela API. Para configurar o MySQL, siga a seção **Configurar o banco de dados** do [README da API](../tds/README.md).
+O front-end não acessa o banco de dados: todos os dados passam pela API. Para configurar o MySQL, siga a seção **Configurar o banco de dados** do README da API.
 
 Em resumo:
 
@@ -50,7 +50,7 @@ Em resumo:
 
 ## Como executar
 
-1. Suba a API. Na pasta `../tds`, rode `.\mvnw.cmd spring-boot:run`.
+1. Suba a API. Na pasta do projeto da API, rode `.\mvnw.cmd spring-boot:run`.
 2. Na primeira vez, instale as dependências do front-end:
 
    ```bash
